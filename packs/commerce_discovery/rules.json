@@ -1,0 +1,13 @@
+{
+  "surface": "commerce_discovery",
+  "w_ctr": 0.20,
+  "w_cvr": 0.40,
+  "w_retention": 0.15,
+  "w_monetization": 0.25,
+  "diversity_penalty": 0.18,
+  "max_per_category": 2,
+  "cold_start_prior_strength": 30.0,
+  "cold_start_prior_ctr": 0.04,
+  "budget_ms": 50.0,
+  "source_url": "https://developers.google.com/machine-learning/recommendation"
+}

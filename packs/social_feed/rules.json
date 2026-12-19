@@ -1,0 +1,13 @@
+{
+  "surface": "social_feed",
+  "w_ctr": 0.25,
+  "w_cvr": 0.15,
+  "w_retention": 0.45,
+  "w_monetization": 0.15,
+  "diversity_penalty": 0.22,
+  "max_per_category": 1,
+  "cold_start_prior_strength": 40.0,
+  "cold_start_prior_ctr": 0.06,
+  "budget_ms": 50.0,
+  "source_url": "https://developers.google.com/machine-learning/recommendation"
+}
