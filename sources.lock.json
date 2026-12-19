@@ -1,0 +1,12 @@
+{
+  "packs": {
+    "social_feed": {
+      "path": "packs/social_feed/rules.json",
+      "source_url": "https://developers.google.com/machine-learning/recommendation"
+    },
+    "commerce_discovery": {
+      "path": "packs/commerce_discovery/rules.json",
+      "source_url": "https://developers.google.com/machine-learning/recommendation"
+    }
+  }
+}
