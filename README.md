@@ -27,6 +27,23 @@ python3 -m feed_ranker
 | Social Feed | `packs/social_feed/rules.json` | Retention (`0.45`), CTR (`0.25`), MMR diversity (`0.22`) | `sources.lock.json` |
 | Commerce Discovery | `packs/commerce_discovery/rules.json` | CVR (`0.40`), Monetization (`0.25`), CTR (`0.20`) | `sources.lock.json` |
 
+## Verify-and-Repair Loop (`feed_ranker/verify_repair.py`, `rubric.json`)
+
+`verify_output(payload)` scores feed-ranker outputs from `0` to `100` against `rubric.json` (passing threshold `80`). `repair_output(payload, ledger_path=...)` fixes only mechanical defects (missing defaults, whitespace/casing, numeric strings, out-of-range clamps) in up to 3 rounds, writing one JSONL entry per round. Non-mechanical quality failures (`ranking_quality`) are never fabricated and are surfaced in `human_items` for ML review.
+
+| Check | Weight | Type | Rule |
+|---|---:|---|---|
+| `required_fields` | 20 | Mechanical | Contains `items`, `ild_at_k`, `cold_start_recall_at_k`, `mou_at_k`, `elapsed_ms` |
+| `category_format` | 15 | Mechanical | Trimmed non-empty `item_id` and lowercase trimmed `category` |
+| `metrics_range` | 20 | Mechanical | Aggregate metrics finite floats in `[0, 1]`, `elapsed_ms >= 0` |
+| `item_scores_range` | 15 | Mechanical | Item `smoothed_ctr`, `base_utility`, `final_score` finite floats in `[0, 1]` |
+| `ranking_quality` | 30 | Non-mechanical | Non-empty feed with `ild_at_k >= 0.7` and `cold_start_recall_at_k >= 0.5` |
+
+**Measured before / after (broken mechanical fixture, `tests/test_verify_repair.py`):**
+- Before (`verify_output`): **`30 / 100` (`passed=False`)** — missing `elapsed_ms`, `"  post-101  "`, `"  TECH  "`, `"0.35"`, `base_utility=1.25`, `final_score=-0.05`, `mou_at_k=1.4`.
+- After (`repair_output`, 1 round): **`100 / 100` (`passed=True`)** — normalized strings, clamped ranges, defaulted `elapsed_ms=0.0`, JSONL ledger appended.
+- Non-mechanical fixture (`ild_at_k=0.2`, `cold_start_recall_at_k=0.0`): **`70 / 100` (`passed=False`)** — untouched, reported in `human_items`.
+
 ## Quick Start & Tests
 
 ```bash
