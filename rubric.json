@@ -1,0 +1,42 @@
+{
+  "passing_threshold": 80,
+  "checks": [
+    {
+      "name": "required_fields",
+      "weight": 20,
+      "category": "presence",
+      "mechanical": true,
+      "description": "Output contains items, ild_at_k, cold_start_recall_at_k, mou_at_k, and elapsed_ms."
+    },
+    {
+      "name": "category_format",
+      "weight": 15,
+      "category": "format",
+      "mechanical": true,
+      "description": "Every item has trimmed non-empty item_id and lowercase trimmed category."
+    },
+    {
+      "name": "metrics_range",
+      "weight": 20,
+      "category": "range",
+      "mechanical": true,
+      "description": "ild_at_k, cold_start_recall_at_k, mou_at_k are finite floats in [0, 1] and elapsed_ms >= 0."
+    },
+    {
+      "name": "item_scores_range",
+      "weight": 15,
+      "category": "range",
+      "mechanical": true,
+      "description": "Every item smoothed_ctr, base_utility, and final_score is a finite float in [0, 1]."
+    },
+    {
+      "name": "ranking_quality",
+      "weight": 30,
+      "category": "quality",
+      "mechanical": false,
+      "min_ild": 0.7,
+      "min_cold_start_recall": 0.5,
+      "description": "Ranked feed is non-empty and meets diversity (ILD >= 0.7) and cold-start recall (>= 0.5) gates."
+    }
+  ]
+}
