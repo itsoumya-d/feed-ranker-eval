@@ -55,3 +55,13 @@ python3 -m feed_ranker
 
 - Runs offline deterministic evaluation in pure Python 3 without distributed GPU embedding training or an online Redis/Kafka feature store.
 - Online A/B traffic splitting and shadow logging are handled externally; objective weight pack promotions require human ML review.
+
+## Native core (Rust)
+
+`rust/verify_output` is the Rust version of `verify_output` in `feed_ranker/verify_repair.py`. It scores feed ranker output payloads from 0 to 100 across the five rubric checks using pure Rust standard library code and checked integer totals.
+
+Why native: It runs without a Python or Node runtime, forbids unsafe code, and returns explicit errors instead of panicking or overflowing silently.
+
+Run its tests: `cd rust && cargo test --all`
+
+Parity: the Rust code and the original give the same answer on all 13 cases of `fixtures/verify_output.json`, which `scripts/native_fixtures.py` writes by running the original.
