@@ -1,0 +1,741 @@
+{
+  "unit": "verify_output",
+  "source": "feed_ranker/verify_repair.py:verify_output",
+  "cases": [
+    {
+      "name": "valid_full_pass",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "post-1",
+              "category": "tech",
+              "smoothed_ctr": 0.12,
+              "base_utility": 0.88,
+              "final_score": 0.84
+            },
+            {
+              "item_id": "post-2",
+              "category": "science",
+              "smoothed_ctr": 0.09,
+              "base_utility": 0.81,
+              "final_score": 0.78
+            }
+          ],
+          "ild_at_k": 1.0,
+          "cold_start_recall_at_k": 1.0,
+          "mou_at_k": 0.845,
+          "elapsed_ms": 0.42
+        }
+      ],
+      "expected": {
+        "score": 100,
+        "threshold": 80,
+        "passed": true,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "exact_threshold_80",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "p-1",
+              "category": "news",
+              "smoothed_ctr": 0.1,
+              "base_utility": 0.5,
+              "final_score": 0.45
+            }
+          ],
+          "ild_at_k": 0.7,
+          "cold_start_recall_at_k": 0.5,
+          "mou_at_k": 0.5,
+          "elapsed_ms": 1.5
+        }
+      ],
+      "expected": {
+        "score": 100,
+        "threshold": 80,
+        "passed": true,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "low_quality_70",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "bait-1",
+              "category": "gossip",
+              "smoothed_ctr": 0.09,
+              "base_utility": 0.12,
+              "final_score": 0.12
+            }
+          ],
+          "ild_at_k": 0.2,
+          "cold_start_recall_at_k": 0.0,
+          "mou_at_k": 0.12,
+          "elapsed_ms": 0.25
+        }
+      ],
+      "expected": {
+        "score": 70,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": false,
+            "mechanical": false,
+            "details": "non_empty=True, ild>=0.7=False, cs>=0.5=False"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad_category_case",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "  post-9  ",
+              "category": "  TECH  ",
+              "smoothed_ctr": 0.2,
+              "base_utility": 0.7,
+              "final_score": 0.65
+            }
+          ],
+          "ild_at_k": 0.9,
+          "cold_start_recall_at_k": 0.6,
+          "mou_at_k": 0.7,
+          "elapsed_ms": 0.1
+        }
+      ],
+      "expected": {
+        "score": 85,
+        "threshold": 80,
+        "passed": true,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "bad_format=['item[0].item_id', 'item[0].category']"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "string_metric_score",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "a1",
+              "category": "finance",
+              "smoothed_ctr": "0.35",
+              "base_utility": 0.8,
+              "final_score": 0.75
+            }
+          ],
+          "ild_at_k": "0.85",
+          "cold_start_recall_at_k": "0.75",
+          "mou_at_k": 0.8,
+          "elapsed_ms": 0.3
+        }
+      ],
+      "expected": {
+        "score": 65,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['ild_at_k', 'cold_start_recall_at_k']"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['item[0].smoothed_ctr']"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing_elapsed_ms",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "a2",
+              "category": "design",
+              "smoothed_ctr": 0.15,
+              "base_utility": 0.65,
+              "final_score": 0.6
+            }
+          ],
+          "ild_at_k": 0.8,
+          "cold_start_recall_at_k": 0.5,
+          "mou_at_k": 0.65
+        }
+      ],
+      "expected": {
+        "score": 60,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "missing=['elapsed_ms']"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['elapsed_ms']"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty_payload",
+      "args": [
+        {}
+      ],
+      "expected": {
+        "score": 0,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "missing=['items', 'ild_at_k', 'cold_start_recall_at_k', 'mou_at_k', 'elapsed_ms']"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "bad_format=['items']"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['ild_at_k', 'cold_start_recall_at_k', 'mou_at_k', 'elapsed_ms']"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['items']"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": false,
+            "mechanical": false,
+            "details": "non_empty=False, ild>=0.7=False, cs>=0.5=False"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero_items_list",
+      "args": [
+        {
+          "items": [],
+          "ild_at_k": 0.0,
+          "cold_start_recall_at_k": 0.0,
+          "mou_at_k": 0.0,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "expected": {
+        "score": 70,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": false,
+            "mechanical": false,
+            "details": "non_empty=False, ild>=0.7=False, cs>=0.5=False"
+          }
+        ]
+      }
+    },
+    {
+      "name": "limit_boundary_scores",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "edge",
+              "category": "ai",
+              "smoothed_ctr": 0.0,
+              "base_utility": 1.0,
+              "final_score": 0.0
+            }
+          ],
+          "ild_at_k": 0.6999,
+          "cold_start_recall_at_k": 0.4999,
+          "mou_at_k": 1.0,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "expected": {
+        "score": 70,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": false,
+            "mechanical": false,
+            "details": "non_empty=True, ild>=0.7=False, cs>=0.5=False"
+          }
+        ]
+      }
+    },
+    {
+      "name": "negative_elapsed_and_score",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "neg-1",
+              "category": "ops",
+              "smoothed_ctr": 0.1,
+              "base_utility": 1.25,
+              "final_score": -0.05
+            }
+          ],
+          "ild_at_k": 1.0,
+          "cold_start_recall_at_k": 1.0,
+          "mou_at_k": 1.4,
+          "elapsed_ms": -1.2
+        }
+      ],
+      "expected": {
+        "score": 65,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['mou_at_k', 'elapsed_ms']"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['item[0].base_utility', 'item[0].final_score']"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unicode_item_fields",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "記事-01",
+              "category": "café",
+              "smoothed_ctr": 0.25,
+              "base_utility": 0.8,
+              "final_score": 0.72
+            }
+          ],
+          "ild_at_k": 0.9,
+          "cold_start_recall_at_k": 0.8,
+          "mou_at_k": 0.8,
+          "elapsed_ms": 0.5
+        }
+      ],
+      "expected": {
+        "score": 100,
+        "threshold": 80,
+        "passed": true,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": true,
+            "mechanical": false,
+            "details": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_bool_and_non_dict",
+      "args": [
+        "not-a-dict"
+      ],
+      "error": "ValueError"
+    },
+    {
+      "name": "invalid_bool_metrics",
+      "args": [
+        {
+          "items": [
+            {
+              "item_id": "b-1",
+              "category": "tech",
+              "smoothed_ctr": true,
+              "base_utility": 0.5,
+              "final_score": 0.5
+            }
+          ],
+          "ild_at_k": true,
+          "cold_start_recall_at_k": false,
+          "mou_at_k": 0.5,
+          "elapsed_ms": false
+        }
+      ],
+      "expected": {
+        "score": 35,
+        "threshold": 80,
+        "passed": false,
+        "checks": [
+          {
+            "name": "required_fields",
+            "weight": 20,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "category_format",
+            "weight": 15,
+            "passed": true,
+            "mechanical": true,
+            "details": "ok"
+          },
+          {
+            "name": "metrics_range",
+            "weight": 20,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['ild_at_k', 'cold_start_recall_at_k', 'elapsed_ms']"
+          },
+          {
+            "name": "item_scores_range",
+            "weight": 15,
+            "passed": false,
+            "mechanical": true,
+            "details": "out_of_range=['item[0].smoothed_ctr']"
+          },
+          {
+            "name": "ranking_quality",
+            "weight": 30,
+            "passed": false,
+            "mechanical": false,
+            "details": "non_empty=True, ild>=0.7=False, cs>=0.5=False"
+          }
+        ]
+      }
+    }
+  ]
+}
